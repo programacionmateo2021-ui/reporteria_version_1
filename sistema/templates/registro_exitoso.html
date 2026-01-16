@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Registro Exitoso{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card card-custom text-center">
+                <div class="card-body py-5">
+                    <div class="mb-4">
+                        <div class="bg-success rounded-circle p-4 d-inline-block">
+                            <i class="fas fa-check fa-4x text-white"></i>
+                        </div>
+                    </div>
+                    
+                    <h2 class="text-success mb-3">¡Registro Exitoso!</h2>
+                    
+                    <div class="alert alert-success alert-custom mb-4">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>{{ tipo }}</strong> registrado correctamente
+                        {% if tipo == 'Vehículo' %}
+                        <br>Patente: <strong>{{ patente }}</strong>
+                        {% else %}
+                        <br>Nombre: <strong>{{ nombre }}</strong>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded">
+                                <i class="fas fa-calendar text-primary fa-2x mb-2"></i>
+                                <p class="mb-0">{% now "d/m/Y" %}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded">
+                                <i class="fas fa-clock text-primary fa-2x mb-2"></i>
+                                <p class="mb-0">{% now "H:i:s" %}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a href="{% url 'dashboard' %}" class="btn btn-primary-custom me-md-2">
+                            <i class="fas fa-tachometer-alt me-1"></i> Volver al Dashboard
+                        </a>
+                        {% if tipo == 'Vehículo' %}
+                        <a href="{% url 'registrar_vehiculo' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-plus me-1"></i> Nuevo Vehículo
+                        </a>
+                        {% else %}
+                        <a href="{% url 'registrar_persona' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-plus me-1"></i> Nueva Persona
+                        </a>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mt-4">
+                        <p class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            El registro ha sido guardado en el sistema de control.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card card-custom mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Siguientes Pasos</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Registro completado y almacenado
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-search text-info me-2"></i>
+                            Puede buscar este registro en cualquier momento
+                        </li>
+                        <li>
+                            <i class="fas fa-print text-warning me-2"></i>
+                            Si es necesario, imprima el comprobante de ingreso
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

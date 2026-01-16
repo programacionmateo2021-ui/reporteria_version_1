@@ -1,0 +1,399 @@
+{% extends 'base.html' %}
+
+{% block title %}Buscar Registros{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-search me-2"></i>Buscar Registros</h2>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Volver
+        </a>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card card-custom">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Filtros de Búsqueda</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de Registro</label>
+                        <select id="tipoRegistro" class="form-select">
+                            <option value="vehiculos">Vehículos</option>
+                            <option value="personas">Personas</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Criterio de Búsqueda</label>
+                        <select id="criterioBusqueda" class="form-select">
+                            <option value="patente">Patente</option>
+                            <option value="fecha">Fecha</option>
+                            <option value="guardia">Guardia</option>
+                            <option value="rut">RUT</option>
+                            <option value="nombre">Nombre</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Valor a Buscar</label>
+                        <input type="text" id="valorBusqueda" class="form-control" 
+                               placeholder="Ingrese el valor...">
+                        <div class="form-text" id="hintText">Ej: AB123CD</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Fecha Específica</label>
+                        <input type="date" id="fechaBusqueda" class="form-control" 
+                               value="{{ fecha_hoy }}">
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button id="btnBuscar" class="btn btn-primary-custom">
+                            <i class="fas fa-search me-1"></i> Buscar
+                        </button>
+                        <button id="btnLimpiar" class="btn btn-secondary">
+                            <i class="fas fa-eraser me-1"></i> Limpiar
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card card-custom mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Ayuda</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Búsqueda por:</strong></p>
+                    <ul class="small">
+                        <li><strong>Patente:</strong> Busca coincidencias parciales</li>
+                        <li><strong>RUT:</strong> Encuentra personas por RUT</li>
+                        <li><strong>Nombre:</strong> Busca por nombre o apellido</li>
+                        <li><strong>Fecha:</strong> Muestra todos los registros de una fecha</li>
+                        <li><strong>Guardia:</strong> Filtra por guardia que registró</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card card-custom">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Resultados de Búsqueda</h5>
+                </div>
+                <div class="card-body">
+                    <div id="resultadosContainer">
+                        <div class="text-center py-5">
+                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Realice una búsqueda para ver los resultados</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-3 text-end">
+                <button id="btnExportar" class="btn btn-success" disabled>
+                    <i class="fas fa-file-excel me-1"></i> Exportar a Excel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const tipoRegistro = document.getElementById('tipoRegistro');
+        const criterioBusqueda = document.getElementById('criterioBusqueda');
+        const valorBusqueda = document.getElementById('valorBusqueda');
+        const fechaBusqueda = document.getElementById('fechaBusqueda');
+        const btnBuscar = document.getElementById('btnBuscar');
+        const btnLimpiar = document.getElementById('btnLimpiar');
+        const btnExportar = document.getElementById('btnExportar');
+        const hintText = document.getElementById('hintText');
+        const resultadosContainer = document.getElementById('resultadosContainer');
+        
+        let resultadosActuales = [];
+        
+        // Actualizar hint text según criterio
+        function actualizarHint() {
+            const criterio = criterioBusqueda.value;
+            const ejemplos = {
+                'patente': 'Ej: AB123CD o 1234-AB',
+                'rut': 'Ej: 12.345.678-9',
+                'nombre': 'Ej: Juan Pérez',
+                'fecha': 'Seleccione una fecha',
+                'guardia': 'Ej: Nombre del guardia'
+            };
+            hintText.textContent = ejemplos[criterio] || '';
+            
+            // Mostrar/ocultar fecha según criterio
+            if (criterio === 'fecha') {
+                fechaBusqueda.style.display = 'block';
+                valorBusqueda.style.display = 'none';
+                hintText.style.display = 'block';
+            } else {
+                fechaBusqueda.style.display = 'none';
+                valorBusqueda.style.display = 'block';
+                hintText.style.display = 'block';
+            }
+        }
+        
+        // Actualizar criterios según tipo de registro
+        function actualizarCriterios() {
+            const tipo = tipoRegistro.value;
+            let criterios = '';
+            
+            if (tipo === 'vehiculos') {
+                criterios = `
+                    <option value="patente">Patente</option>
+                    <option value="fecha">Fecha</option>
+                    <option value="guardia">Guardia</option>
+                `;
+            } else {
+                criterios = `
+                    <option value="rut">RUT</option>
+                    <option value="nombre">Nombre</option>
+                    <option value="fecha">Fecha</option>
+                    <option value="guardia">Guardia</option>
+                `;
+            }
+            
+            criterioBusqueda.innerHTML = criterios;
+            actualizarHint();
+        }
+        
+        // Realizar búsqueda
+        async function realizarBusqueda() {
+            const tipo = tipoRegistro.value;
+            const criterio = criterioBusqueda.value;
+            let valor = valorBusqueda.value;
+            
+            if (criterio === 'fecha') {
+                valor = fechaBusqueda.value;
+            }
+            
+            if (!valor.trim() && criterio !== 'fecha') {
+                alert('Por favor, ingrese un valor para buscar');
+                return;
+            }
+            
+            btnBuscar.disabled = true;
+            btnBuscar.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Buscando...';
+            
+            try {
+                const response = await fetch('/buscar-ajax/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        tipo: tipo,
+                        criterio: criterio,
+                        valor: valor
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultadosActuales = data.datos;
+                    mostrarResultados(data.datos);
+                    btnExportar.disabled = data.datos.length === 0;
+                } else {
+                    resultadosContainer.innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Error: ${data.error}
+                        </div>
+                    `;
+                    btnExportar.disabled = true;
+                }
+            } catch (error) {
+                resultadosContainer.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Error de conexión
+                    </div>
+                `;
+                btnExportar.disabled = true;
+            }
+            
+            btnBuscar.disabled = false;
+            btnBuscar.innerHTML = '<i class="fas fa-search me-1"></i> Buscar';
+        }
+        
+        // Mostrar resultados en tabla
+        function mostrarResultados(datos) {
+            if (datos.length === 0) {
+                resultadosContainer.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No se encontraron resultados</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const tipo = tipoRegistro.value;
+            let tabla = '';
+            
+            if (tipo === 'vehiculos') {
+                tabla = `
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Hora</th>
+                                    <th>Patente</th>
+                                    <th>Color</th>
+                                    <th>Tipo</th>
+                                    <th>Guardia</th>
+                                    <th>Registro</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${datos.map(item => `
+                                    <tr>
+                                        <td>${item.Fecha || ''}</td>
+                                        <td>${item.Hora || ''}</td>
+                                        <td><strong>${item.Patente || ''}</strong></td>
+                                        <td>${item.Color || ''}</td>
+                                        <td>${item.Tipo_Vehiculo || ''}</td>
+                                        <td>${item.Guardia || ''}</td>
+                                        <td><span class="badge ${item.Tipo_Registro === 'interno' ? 'bg-primary' : 'bg-warning'}">${item.Tipo_Registro || ''}</span></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-2 text-muted">
+                        <small><i class="fas fa-info-circle me-1"></i> Mostrando ${datos.length} resultados</small>
+                    </div>
+                `;
+            } else {
+                tabla = `
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Hora</th>
+                                    <th>Nombre</th>
+                                    <th>RUT</th>
+                                    <th>Empresa</th>
+                                    <th>Motivo</th>
+                                    <th>Guardia</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${datos.map(item => `
+                                    <tr>
+                                        <td>${item.Fecha || ''}</td>
+                                        <td>${item.Hora || ''}</td>
+                                        <td><strong>${item.Nombre || ''}</strong></td>
+                                        <td>${item.RUT || ''}</td>
+                                        <td>${item.Empresa || ''}</td>
+                                        <td>${item.Motivo || ''}</td>
+                                        <td>${item.Guardia || ''}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-2 text-muted">
+                        <small><i class="fas fa-info-circle me-1"></i> Mostrando ${datos.length} resultados</small>
+                    </div>
+                `;
+            }
+            
+            resultadosContainer.innerHTML = tabla;
+        }
+        
+        // Exportar a Excel
+        function exportarAExcel() {
+            if (resultadosActuales.length === 0) return;
+            
+            const tipo = tipoRegistro.value;
+            const fecha = new Date().toISOString().split('T')[0];
+            let csvContent = '';
+            
+            if (tipo === 'vehiculos') {
+                csvContent = 'Fecha,Hora,Patente,Color,Tipo Vehículo,Descripción,Guardia,Tipo Registro\n';
+                resultadosActuales.forEach(item => {
+                    csvContent += `"${item.Fecha || ''}","${item.Hora || ''}","${item.Patente || ''}","${item.Color || ''}","${item.Tipo_Vehiculo || ''}","${item.Descripcion || ''}","${item.Guardia || ''}","${item.Tipo_Registro || ''}"\n`;
+                });
+            } else {
+                csvContent = 'Fecha,Hora,Nombre,RUT,Empresa,Motivo,Persona Visita,Guardia\n';
+                resultadosActuales.forEach(item => {
+                    csvContent += `"${item.Fecha || ''}","${item.Hora || ''}","${item.Nombre || ''}","${item.RUT || ''}","${item.Empresa || ''}","${item.Motivo || ''}","${item.Persona_Visita || ''}","${item.Guardia || ''}"\n`;
+                });
+            }
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `busqueda_${tipo}_${fecha}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // Limpiar búsqueda
+        function limpiarBusqueda() {
+            valorBusqueda.value = '';
+            fechaBusqueda.value = '{{ fecha_hoy }}';
+            resultadosContainer.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Realice una búsqueda para ver los resultados</p>
+                </div>
+            `;
+            btnExportar.disabled = true;
+        }
+        
+        // Helper para obtener cookie CSRF
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        // Event Listeners
+        tipoRegistro.addEventListener('change', actualizarCriterios);
+        criterioBusqueda.addEventListener('change', actualizarHint);
+        btnBuscar.addEventListener('click', realizarBusqueda);
+        btnLimpiar.addEventListener('click', limpiarBusqueda);
+        btnExportar.addEventListener('click', exportarAExcel);
+        
+        // Permitir búsqueda con Enter
+        valorBusqueda.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                realizarBusqueda();
+            }
+        });
+        
+        // Inicializar
+        actualizarCriterios();
+        fechaBusqueda.value = new Date().toISOString().split('T')[0];
+    });
+</script>
+{% endblock %}

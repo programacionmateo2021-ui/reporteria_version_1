@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h2>
+    
+    <!-- Stats Cards -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">{{ ingresos_hoy.vehiculos|length }}</h5>
+                        <small>Vehículos Hoy</small>
+                    </div>
+                    <i class="fas fa-car fa-2x"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">{{ ingresos_hoy.personas|length }}</h5>
+                        <small>Personas Hoy</small>
+                    </div>
+                    <i class="fas fa-users fa-2x"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">{{ total_ingresos }}</h5>
+                        <small>Total Hoy</small>
+                    </div>
+                    <i class="fas fa-chart-line fa-2x"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">{{ usuario.nombre }}</h5>
+                        <small>Guardia Activo</small>
+                    </div>
+                    <i class="fas fa-user-shield fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card card-custom">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Acciones Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'registrar_vehiculo' %}" class="text-decoration-none">
+                                <div class="p-4 border rounded hover-shadow">
+                                    <i class="fas fa-car fa-3x text-primary mb-3"></i>
+                                    <h5>Registrar Vehículo</h5>
+                                    <p class="text-muted">Ingreso de vehículos internos o visitas</p>
+                                </div>
+                            </a>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'registrar_persona' %}" class="text-decoration-none">
+                                <div class="p-4 border rounded hover-shadow">
+                                    <i class="fas fa-user-plus fa-3x text-success mb-3"></i>
+                                    <h5>Registrar Persona</h5>
+                                    <p class="text-muted">Ingreso de visitantes o personal externo</p>
+                                </div>
+                            </a>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'buscar' %}" class="text-decoration-none">
+                                <div class="p-4 border rounded hover-shadow">
+                                    <i class="fas fa-search fa-3x text-warning mb-3"></i>
+                                    <h5>Buscar Registros</h5>
+                                    <p class="text-muted">Consultar ingresos anteriores</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Activity -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card card-custom">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Actividad Reciente</h5>
+                </div>
+                <div class="card-body">
+                    {% if ingresos_recientes %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Hora</th>
+                                    <th>Tipo</th>
+                                    <th>Detalle</th>
+                                    <th>Registrado por</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ingreso in ingresos_recientes %}
+                                <tr>
+                                    <td>{{ ingreso.hora }}</td>
+                                    <td>
+                                        {% if ingreso.tipo == 'vehiculo' %}
+                                        <span class="badge bg-primary">Vehículo</span>
+                                        {% else %}
+                                        <span class="badge bg-success">Persona</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if ingreso.tipo == 'vehiculo' %}
+                                        {{ ingreso.patente }} - {{ ingreso.color }}
+                                        {% else %}
+                                        {{ ingreso.nombre }} - {{ ingreso.rut }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ ingreso.guardia }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No hay registros recientes</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Actualizar dashboard cada 60 segundos
+    setInterval(function() {
+        location.reload();
+    }, 60000);
+</script>
+{% endblock %}

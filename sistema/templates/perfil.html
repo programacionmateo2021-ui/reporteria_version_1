@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Mi Perfil{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-id-card me-2"></i>Mi Perfil</h2>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i> Volver
+                </a>
+            </div>
+            
+            <div class="card card-custom">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <div class="mb-4">
+                                <div class="bg-primary rounded-circle p-4 d-inline-block">
+                                    <i class="fas fa-user-shield fa-4x text-white"></i>
+                                </div>
+                            </div>
+                            <h4>{{ usuario.nombre }}</h4>
+                            <span class="badge bg-success">{{ usuario.rol|title }}</span>
+                            
+                            <div class="mt-4">
+                                <button class="btn btn-outline-primary btn-sm w-100 mb-2">
+                                    <i class="fas fa-key me-1"></i> Cambiar Contraseña
+                                </button>
+                                <button class="btn btn-outline-secondary btn-sm w-100">
+                                    <i class="fas fa-cog me-1"></i> Configuración
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-8">
+                            <h5 class="border-bottom pb-2 mb-3">Información Personal</h5>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label"><strong>RUT:</strong></label>
+                                    <p>{{ usuario.rut }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label"><strong>Rol:</strong></label>
+                                    <p>{{ usuario.rol|title }}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label"><strong>Estado:</strong></label>
+                                    <p><span class="badge bg-success">Activo</span></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label"><strong>Sesión iniciada:</strong></label>
+                                    <p>{% now "d/m/Y H:i" %}</p>
+                                </div>
+                            </div>
+                            
+                            <h5 class="border-bottom pb-2 mb-3 mt-4">Estadísticas</h5>
+                            
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="p-3 bg-light rounded">
+                                        <h4 class="text-primary">15</h4>
+                                        <small class="text-muted">Hoy</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-3 bg-light rounded">
+                                        <h4 class="text-success">128</h4>
+                                        <small class="text-muted">Esta Semana</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-3 bg-light rounded">
+                                        <h4 class="text-warning">542</h4>
+                                        <small class="text-muted">Este Mes</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <div class="alert alert-info alert-custom">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Información de contacto:</strong> 
+                                    Si necesita actualizar sus datos, contacte al administrador del sistema.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card card-custom mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Actividad Reciente</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Hora</th>
+                                    <th>Acción</th>
+                                    <th>Detalle</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{% now "d/m/Y" %}</td>
+                                    <td>{% now "H:i" %}</td>
+                                    <td><span class="badge bg-success">Login</span></td>
+                                    <td>Sesión iniciada exitosamente</td>
+                                </tr>
+                                <tr>
+                                    <td>{% now "d/m/Y" %}</td>
+                                    <td>{% now "H:i"|add:"-30" %}</td>
+                                    <td><span class="badge bg-primary">Registro</span></td>
+                                    <td>Vehículo AB123CD registrado</td>
+                                </tr>
+                                <tr>
+                                    <td>{% now "d/m/Y" %}</td>
+                                    <td>{% now "H:i"|add:"-45" %}</td>
+                                    <td><span class="badge bg-primary">Registro</span></td>
+                                    <td>Persona Juan Pérez registrada</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
