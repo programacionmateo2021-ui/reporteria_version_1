@@ -221,21 +221,63 @@
                         </div>
                     </div>
                     
-                    <div class="card card-custom mt-4">
-                        <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-download me-2"></i>Exportar Datos</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="d-grid gap-2">
-                                <button class="btn btn-success">
-                                    <i class="fas fa-file-excel me-1"></i> Exportar a Excel
-                                </button>
-                                <button class="btn btn-secondary">
-                                    <i class="fas fa-file-pdf me-1"></i> Generar Reporte PDF
-                                </button>
-                            </div>
-                        </div>
+                    <!-- Busca esta sección (al final del template) y reemplázala: -->
+<div class="card card-custom mt-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-download me-2"></i>Exportar Datos</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-file-excel fa-3x text-success mb-3"></i>
+                        <h5>Excel</h5>
+                        <p class="text-muted small">Formato completo con múltiples hojas</p>
+                        <button class="btn btn-success w-100" onclick="exportarExcel()">
+                            <i class="fas fa-download me-1"></i> Exportar Excel
+                        </button>
                     </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-file-csv fa-3x text-primary mb-3"></i>
+                        <h5>CSV</h5>
+                        <p class="text-muted small">Formato simple compatible</p>
+                        <button class="btn btn-primary w-100" onclick="exportarCSV()">
+                            <i class="fas fa-download me-1"></i> Exportar CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                        <h5>PDF</h5>
+                        <p class="text-muted small">Formato para impresión</p>
+                        <button class="btn btn-danger w-100" onclick="exportarPDF()">
+                            <i class="fas fa-download me-1"></i> Exportar PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert alert-info mt-3">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Nota:</strong> La exportación incluirá los datos según los filtros aplicados.
+            <div class="mt-2">
+                <small>Fecha seleccionada: <span id="fechaExportacion">{{ fecha_hoy }}</span></small><br>
+                <small>Tipo seleccionado: <span id="tipoExportacion">todos</span></small>
+            </div>
+        </div>
+    </div>
+</div>
                 </div>
             </div>
         </div>
@@ -245,6 +287,153 @@
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const fechaFiltro = document.getElementById('fechaFiltro');
+        const tipoFiltro = document.getElementById('tipoFiltro');
+        
+        // Actualizar info de exportación
+        function actualizarInfoExportacion() {
+            document.getElementById('fechaExportacion').textContent = 
+                fechaFiltro.value || '{{ fecha_hoy }}';
+            document.getElementById('tipoExportacion').textContent = 
+                tipoFiltro.options[tipoFiltro.selectedIndex].text;
+        }
+        
+        // Funciones de exportación
+        window.exportarExcel = function() {
+            const fecha = fechaFiltro.value || '{{ fecha_hoy|date:"Y-m-d" }}';
+            const tipo = tipoFiltro.value;
+            
+            // Mostrar mensaje de carga
+            Swal.fire({
+                title: 'Generando Excel...',
+                text: 'Por favor espere',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            // Descargar archivo
+            const url = `/exportar-excel/?fecha=${fecha}&tipo=${tipo}`;
+            window.location.href = url;
+            
+            // Ocultar mensaje después de 2 segundos
+            setTimeout(() => {
+                Swal.close();
+            }, 2000);
+        };
+        
+        window.exportarCSV = function() {
+            const fecha = fechaFiltro.value || '{{ fecha_hoy|date:"Y-m-d" }}';
+            const tipo = tipoFiltro.value;
+            
+            Swal.fire({
+                title: 'Generando CSV...',
+                text: 'Por favor espere',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            const url = `/exportar-csv/?fecha=${fecha}&tipo=${tipo}`;
+            window.location.href = url;
+            
+            setTimeout(() => {
+                Swal.close();
+            }, 2000);
+        };
+        
+        window.exportarPDF = function() {
+            Swal.fire({
+                icon: 'info',
+                title: 'En desarrollo',
+                text: 'La exportación a PDF estará disponible pronto',
+                confirmButtonText: 'Entendido'
+            });
+        };
+        
+        // Inicializar información
+        actualizarInfoExportacion();
+        
+        // Actualizar cuando cambien los filtros
+        fechaFiltro.addEventListener('change', actualizarInfoExportacion);
+        tipoFiltro.addEventListener('change', actualizarInfoExportacion);
+        
+        // Función para aplicar filtros (opcional)
+        document.getElementById('btnFiltrar').addEventListener('click', function() {
+            const fecha = fechaFiltro.value;
+            const tipo = tipoFiltro.value;
+            
+            // Recargar la página con filtros (simplificado)
+            if (fecha) {
+                window.location.href = `?fecha=${fecha}&tipo=${tipo}`;
+            } else {
+                location.reload();
+            }
+        });
+        
+        // Gráfico de distribución por hora
+        const ctx = document.getElementById('graficoHora').getContext('2d');
+        
+        // Datos de ejemplo (en producción se obtendrían del backend)
+        const data = {
+            labels: ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00'],
+            datasets: [{
+                label: 'Vehículos',
+                data: [{{ ingresos.vehiculos|length|default:0 }}, 8, 12, 7, 10, 6, 4],
+                backgroundColor: 'rgba(52, 152, 219, 0.5)',
+                borderColor: 'rgb(52, 152, 219)',
+                borderWidth: 1
+            }, {
+                label: 'Personas',
+                data: [{{ ingresos.personas|length|default:0 }}, 5, 8, 4, 7, 5, 3],
+                backgroundColor: 'rgba(46, 204, 113, 0.5)',
+                borderColor: 'rgb(46, 204, 113)',
+                borderWidth: 1
+            }]
+        };
+        
+        new Chart(ctx, {
+            type: 'bar',
+            data: data,
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Cantidad'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Hora'
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+<!-- SweetAlert2 para mensajes bonitos -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    .card {
+        transition: transform 0.3s;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+    }
+</style>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         // Función para actualizar panel con filtros

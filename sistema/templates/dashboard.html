@@ -12,7 +12,7 @@
             <div class="stat-card">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h5 class="mb-0">{{ ingresos_hoy.vehiculos|length }}</h5>
+                        <h5 class="mb-0">{{ vehiculos_hoy }}</h5>
                         <small>Vehículos Hoy</small>
                     </div>
                     <i class="fas fa-car fa-2x"></i>
@@ -24,7 +24,7 @@
             <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h5 class="mb-0">{{ ingresos_hoy.personas|length }}</h5>
+                        <h5 class="mb-0">{{ personas_hoy }}</h5>
                         <small>Personas Hoy</small>
                     </div>
                     <i class="fas fa-users fa-2x"></i>
@@ -36,7 +36,7 @@
             <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h5 class="mb-0">{{ total_ingresos }}</h5>
+                        <h5 class="mb-0">{{ total_hoy }}</h5>
                         <small>Total Hoy</small>
                     </div>
                     <i class="fas fa-chart-line fa-2x"></i>
@@ -101,15 +101,15 @@
         </div>
     </div>
     
-    <!-- Recent Activity -->
+    <!-- Activity and Stats -->
     <div class="row mt-4">
-        <div class="col-md-12">
+        <div class="col-md-8">
             <div class="card card-custom">
                 <div class="card-header">
                     <h5 class="mb-0"><i class="fas fa-history me-2"></i>Actividad Reciente</h5>
                 </div>
                 <div class="card-body">
-                    {% if ingresos_recientes %}
+                    {% if actividad_reciente %}
                     <div class="table-responsive">
                         <table class="table table-hover">
                             <thead>
@@ -117,28 +117,34 @@
                                     <th>Hora</th>
                                     <th>Tipo</th>
                                     <th>Detalle</th>
-                                    <th>Registrado por</th>
+                                    <th>Acción</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {% for ingreso in ingresos_recientes %}
+                                {% for actividad in actividad_reciente %}
                                 <tr>
-                                    <td>{{ ingreso.hora }}</td>
+                                    <td>{{ actividad.hora|slice:":5" }}</td>
                                     <td>
-                                        {% if ingreso.tipo == 'vehiculo' %}
+                                        {% if actividad.tipo == 'vehiculo' %}
                                         <span class="badge bg-primary">Vehículo</span>
                                         {% else %}
                                         <span class="badge bg-success">Persona</span>
                                         {% endif %}
                                     </td>
                                     <td>
-                                        {% if ingreso.tipo == 'vehiculo' %}
-                                        {{ ingreso.patente }} - {{ ingreso.color }}
+                                        {% if actividad.tipo == 'vehiculo' %}
+                                        <strong>{{ actividad.patente }}</strong> - {{ actividad.color }}
                                         {% else %}
-                                        {{ ingreso.nombre }} - {{ ingreso.rut }}
+                                        <strong>{{ actividad.nombre }}</strong> - {{ actividad.rut }}
                                         {% endif %}
                                     </td>
-                                    <td>{{ ingreso.guardia }}</td>
+                                    <td>
+                                        {% if actividad.tipo == 'vehiculo' %}
+                                        <span class="badge bg-info">Registro</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">Visita</span>
+                                        {% endif %}
+                                    </td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -148,8 +154,83 @@
                     <div class="text-center py-5">
                         <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
                         <p class="text-muted">No hay registros recientes</p>
+                        <p><small>Los registros aparecerán aquí después de registrar ingresos</small></p>
                     </div>
                     {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card card-custom">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Mi Actividad</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="p-3 bg-light rounded">
+                                <h4 class="text-primary">{{ registros_hoy }}</h4>
+                                <small class="text-muted">Hoy</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3 bg-light rounded">
+                                <h4 class="text-success">{{ registros_semana }}</h4>
+                                <small class="text-muted">Semana</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3 bg-light rounded">
+                                <h4 class="text-warning">{{ registros_mes }}</h4>
+                                <small class="text-muted">Mes</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h6>Últimos 7 días:</h6>
+                        <div class="mt-2">
+                            {% for dia in datos_semana %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <small>{{ dia.fecha }}</small>
+                                <div class="progress flex-grow-1 mx-2" style="height: 10px;">
+                                    <div class="progress-bar" role="progressbar" 
+                                         style="width: {% widthratio dia.total 20 100 %}%;" 
+                                         aria-valuenow="{{ dia.total }}" aria-valuemin="0" aria-valuemax="20">
+                                    </div>
+                                </div>
+                                <small>{{ dia.total }}</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card card-custom mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Información del Día</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-calendar text-primary me-2"></i>
+                            <strong>Fecha:</strong> {{ fecha_actual }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-clock text-success me-2"></i>
+                            <strong>Hora actual:</strong> {{ hora_actual }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-user text-warning me-2"></i>
+                            <strong>Guardia:</strong> {{ usuario.nombre }}
+                        </li>
+                        <li>
+                            <i class="fas fa-shield-alt text-info me-2"></i>
+                            <strong>Sesión activa:</strong> Desde {{ hora_actual }}
+                        </li>
+                    </ul>
                 </div>
             </div>
         </div>
@@ -163,5 +244,27 @@
     setInterval(function() {
         location.reload();
     }, 60000);
+    
+    // Animación de contadores (opcional)
+    document.addEventListener('DOMContentLoaded', function() {
+        const counters = document.querySelectorAll('.stat-card h5');
+        counters.forEach(counter => {
+            const target = parseInt(counter.textContent);
+            let current = 0;
+            const increment = target / 50;
+            
+            const updateCounter = () => {
+                if (current < target) {
+                    current += increment;
+                    counter.textContent = Math.ceil(current);
+                    setTimeout(updateCounter, 20);
+                } else {
+                    counter.textContent = target;
+                }
+            };
+            
+            updateCounter();
+        });
+    });
 </script>
 {% endblock %}
