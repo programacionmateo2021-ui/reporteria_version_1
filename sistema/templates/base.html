@@ -10,378 +10,289 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     
-    <!-- Estilos personalizados optimizados para móvil -->
+    <!-- Estilos base optimizados -->
     <style>
-        :root {
-            --primary-color: #2c3e50;
-            --secondary-color: #3498db;
-            --accent-color: #e74c3c;
-            --light-color: #ecf0f1;
-            --dark-color: #2c3e50;
-            --success-color: #27ae60;
-            --warning-color: #f39c12;
-        }
-        
+        /* RESET PARA RESPONSIVE */
         * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
         }
         
-        body {
-            background-color: #f8f9fa;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            min-height: 100vh;
-            padding-bottom: env(safe-area-inset-bottom);
+        html {
+            font-size: 16px;
             -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
         }
         
-        /* Mejoras para iOS */
-        @supports (-webkit-touch-callout: none) {
-            body {
-                min-height: -webkit-fill-available;
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f8f9fa;
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        
+        /* CONTAINER FLUID RESPONSIVE */
+        .container-fluid-custom {
+            width: 100%;
+            padding-right: var(--bs-gutter-x, 0.75rem);
+            padding-left: var(--bs-gutter-x, 0.75rem);
+            margin-right: auto;
+            margin-left: auto;
+            flex: 1;
+        }
+        
+        @media (max-width: 576px) {
+            .container-fluid-custom {
+                padding-right: 0.5rem;
+                padding-left: 0.5rem;
             }
         }
         
-        /* Navbar optimizado para móvil */
+        /* NAVBAR FIXED */
         .navbar-custom {
-            background: linear-gradient(135deg, var(--primary-color), #1a252f);
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            padding-top: 0.5rem;
-            padding-bottom: 0.5rem;
-            position: sticky;
+            background: linear-gradient(135deg, #2c3e50, #1a252f);
+            position: fixed;
             top: 0;
+            left: 0;
+            right: 0;
             z-index: 1030;
+            height: 56px;
+            padding: 0.5rem 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
         
-        .navbar-custom .navbar-brand {
-            color: white;
-            font-weight: 600;
-            font-size: 1.1rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        /* SIDEBAR PARA DESKTOP */
+        .sidebar-desktop {
+            position: fixed;
+            top: 56px;
+            left: 0;
+            width: 250px;
+            height: calc(100vh - 56px);
+            background: white;
+            border-right: 1px solid #dee2e6;
+            overflow-y: auto;
+            z-index: 1020;
+            display: none;
         }
         
-        .navbar-custom .navbar-brand i {
-            font-size: 1.3rem;
+        @media (min-width: 768px) {
+            .sidebar-desktop {
+                display: block;
+            }
         }
         
-        /* Botones optimizados para touch */
-        .btn-mobile {
-            padding: 12px 20px;
-            font-size: 16px; /* Tamaño mínimo para evitar zoom en iOS */
-            border-radius: 8px;
-            min-height: 44px; /* Altura mínima para touch */
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            touch-action: manipulation;
-        }
-        
-        .btn-primary-custom {
-            background: linear-gradient(135deg, var(--secondary-color), #2980b9);
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            color: white;
-            font-weight: 500;
-            min-height: 44px;
+        /* MAIN CONTENT AREA - CON SIDEBAR */
+        .main-content-wrapper {
+            margin-top: 56px;
+            flex: 1;
             width: 100%;
-            font-size: 16px;
+            overflow-x: hidden;
+            padding-left: 0;
         }
         
-        .btn-primary-custom:hover, .btn-primary-custom:active {
-            background: linear-gradient(135deg, #2980b9, #1c5a7a);
-            color: white;
-            transform: scale(0.98);
+        @media (min-width: 768px) {
+            .main-content-wrapper {
+                padding-left: 250px;
+            }
         }
         
-        /* Sidebar móvil (menú hamburguesa) */
-        .mobile-menu-btn {
-            background: none;
-            border: none;
-            color: white;
-            font-size: 1.5rem;
-            padding: 8px;
-            margin-right: 10px;
-        }
-        
-        .offcanvas-mobile {
-            background-color: white;
-            max-width: 280px;
-        }
-        
-        .offcanvas-mobile .nav-link {
-            color: var(--dark-color);
-            padding: 15px 20px;
-            margin: 5px 0;
-            border-radius: 8px;
-            font-size: 16px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-height: 50px;
-        }
-        
-        .offcanvas-mobile .nav-link:hover,
-        .offcanvas-mobile .nav-link.active {
-            background-color: var(--secondary-color);
-            color: white;
-        }
-        
-        /* Main content optimizado para móvil */
         .main-content {
-            padding: 15px;
-            padding-bottom: 30px;
+            padding: 1.5rem;
+            padding-bottom: 5rem;
             min-height: calc(100vh - 56px);
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
         }
         
-        .main-content-mobile {
-            padding-top: 20px;
-            padding-bottom: 80px; /* Espacio para bottom nav */
+        @media (max-width: 576px) {
+            .main-content {
+                padding: 0.75rem;
+                padding-bottom: 5rem;
+            }
         }
         
-        /* Cards optimizadas para móvil */
+        /* CARDS BASE */
         .card-custom {
-            border: none;
+            background: white;
+            border: 1px solid #e0e0e0;
             border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-            margin-bottom: 20px;
+            margin-bottom: 1rem;
             overflow: hidden;
-            transition: transform 0.2s ease;
-        }
-        
-        .card-custom:active {
-            transform: scale(0.98);
+            width: 100%;
+            max-width: 100%;
         }
         
         .card-body-mobile {
-            padding: 20px;
+            padding: 1.25rem;
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
         }
         
-        /* Forms optimizados para móvil */
-        .form-control-mobile {
-            font-size: 16px; /* Evita zoom en iOS */
-            padding: 14px 16px;
-            border-radius: 8px;
-            border: 1px solid #ddd;
-            height: 48px;
+        @media (max-width: 576px) {
+            .card-body-mobile {
+                padding: 1rem;
+            }
         }
         
-        .form-label-mobile {
-            font-weight: 500;
-            margin-bottom: 8px;
-            font-size: 14px;
-            color: #555;
-        }
-        
-        /* Tablas responsivas */
-        .table-responsive-mobile {
+        /* TABLES RESPONSIVE */
+        .table-responsive-custom {
+            width: 100%;
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
-            border-radius: 10px;
+            border-radius: 8px;
         }
         
         .table-custom {
-            background-color: white;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            min-width: 600px; /* Ancho mínimo para scroll horizontal */
+            width: 100%;
+            min-width: 600px;
+            background: white;
+            border-collapse: collapse;
         }
         
-        .table-custom th {
-            background-color: var(--primary-color);
-            color: white;
+        /* BUTTONS TOUCH FRIENDLY */
+        .btn-custom {
+            min-height: 44px;
+            min-width: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
             border: none;
-            padding: 15px;
-            white-space: nowrap;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            touch-action: manipulation;
         }
         
-        .table-custom td {
-            padding: 15px;
-            vertical-align: middle;
+        .btn-custom:active {
+            transform: scale(0.98);
         }
         
-        /* Bottom Navigation para móvil */
-        .bottom-nav {
+        /* BOTTOM NAV MOBILE */
+        .bottom-nav-fixed {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
             background: white;
-            border-top: 1px solid #eee;
+            border-top: 1px solid #dee2e6;
             display: flex;
             justify-content: space-around;
-            padding: 10px 0;
-            z-index: 1000;
+            padding: 0.5rem;
+            z-index: 1020;
+            height: 60px;
             box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
-            padding-bottom: max(10px, env(safe-area-inset-bottom));
+            padding-bottom: env(safe-area-inset-bottom);
         }
         
-        .bottom-nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-decoration: none;
-            color: #666;
-            padding: 8px 12px;
-            border-radius: 8px;
-            min-width: 60px;
-        }
-        
-        .bottom-nav-item.active {
-            color: var(--secondary-color);
-            background-color: rgba(52, 152, 219, 0.1);
-        }
-        
-        .bottom-nav-item i {
-            font-size: 1.2rem;
-            margin-bottom: 4px;
-        }
-        
-        .bottom-nav-item span {
-            font-size: 11px;
-            font-weight: 500;
-        }
-        
-        /* Login mobile optimizado */
-        .login-container-mobile {
-            max-width: 100%;
-            margin: 0 auto;
-            padding: 30px 20px;
-            background-color: white;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        
-        .login-logo-mobile {
-            text-align: center;
-            margin-bottom: 40px;
-        }
-        
-        .login-logo-mobile i {
-            font-size: 3.5rem;
-            color: var(--secondary-color);
-            margin-bottom: 20px;
-        }
-        
-        /* Stat cards para móvil */
-        .stat-card-mobile {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 15px;
-            text-align: center;
-        }
-        
-        .stat-value {
-            font-size: 2rem;
-            font-weight: bold;
-            margin: 10px 0;
-        }
-        
-        /* Alertas móviles */
-        .alert-mobile {
-            border-radius: 10px;
-            border: none;
-            padding: 15px;
-            margin-bottom: 15px;
-            font-size: 14px;
-        }
-        
-        /* Grid optimizado para móvil */
-        .row-mobile {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-        
-        /* Input groups para móvil */
-        .input-group-mobile {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        
-        /* Media queries específicas */
-        @media (max-width: 768px) {
-            .main-content {
-                padding: 15px 10px;
-            }
-            
-            .card-body-mobile {
-                padding: 15px;
-            }
-            
-            .btn-primary-custom {
-                font-size: 15px;
-                padding: 14px 20px;
-            }
-            
-            .d-none-mobile {
-                display: none !important;
-            }
-            
-            .d-block-mobile {
-                display: block !important;
-            }
-            
-            /* Ajustes para pantallas pequeñas */
-            .container-mobile {
-                padding-left: 10px;
-                padding-right: 10px;
-            }
-        }
-        
-        @media (max-width: 576px) {
-            .navbar-custom .navbar-brand span {
+        @media (min-width: 768px) {
+            .bottom-nav-fixed {
                 display: none;
             }
-            
-            .navbar-custom .navbar-brand i {
-                font-size: 1.5rem;
-            }
-            
-            .stat-card-mobile {
-                padding: 15px;
-            }
-            
-            .stat-value {
-                font-size: 1.5rem;
-            }
         }
         
-        /* Animaciones suaves */
+        /* SIDEBAR MENU ITEMS */
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu-item {
+            padding: 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .sidebar-menu-link {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            color: #495057;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        
+        .sidebar-menu-link:hover,
+        .sidebar-menu-link.active {
+            background-color: #f8f9fa;
+            color: #0d6efd;
+            border-left: 4px solid #0d6efd;
+        }
+        
+        .sidebar-menu-link i {
+            width: 24px;
+            margin-right: 12px;
+            text-align: center;
+        }
+        
+        /* UTILITY CLASSES */
+        .no-wrap {
+            white-space: nowrap;
+        }
+        
+        .text-truncate-custom {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .scroll-horizontal {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .hide-scrollbar {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        
+        /* ANIMATIONS */
         .fade-in {
             animation: fadeIn 0.3s ease-in;
         }
         
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
         
-        /* Mejoras de accesibilidad */
-        .focus-visible {
-            outline: 2px solid var(--secondary-color);
-            outline-offset: 2px;
+        /* SAFE AREAS PARA IOS */
+        :root {
+            --safe-area-top: env(safe-area-inset-top, 0px);
+            --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-area-left: env(safe-area-inset-left, 0px);
+            --safe-area-right: env(safe-area-inset-right, 0px);
         }
         
-        /* Ajustes para landscape */
-        @media (orientation: landscape) and (max-height: 500px) {
-            .navbar-custom {
-                padding-top: 0.3rem;
-                padding-bottom: 0.3rem;
+        /* FIX PARA iOS ZOOM */
+        input, select, textarea {
+            font-size: 16px !important;
+        }
+        
+        @media (max-width: 300px) {
+            html {
+                font-size: 14px;
             }
-            
-            .main-content {
-                padding-top: 10px;
-                padding-bottom: 10px;
+        }
+        
+        @media (min-width: 1400px) {
+            .container-fluid-custom {
+                max-width: 1320px;
+                margin-left: 250px;
+                width: calc(100% - 250px);
             }
         }
     </style>
@@ -390,268 +301,278 @@
 </head>
 <body>
     {% if request.session.usuario %}
-    <!-- Usuario está logueado - Versión móvil optimizada -->
+    <!-- USUARIO LOGUEADO -->
     {% with usuario=request.session.usuario %}
     
-    <!-- Navbar Principal -->
-    <nav class="navbar navbar-custom">
-        <div class="container-fluid">
-            <!-- Botón menú hamburguesa solo en móvil -->
-            <button class="mobile-menu-btn d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu">
-                <i class="fas fa-bars"></i>
-            </button>
-            
-            <a class="navbar-brand" href="{% url 'dashboard' %}">
-                <i class="fas fa-shield-alt"></i>
-                <span class="d-none d-sm-inline">Control de Ingreso</span>
+    <!-- Navbar Fixed Top -->
+    <nav class="navbar-custom">
+        <div class="container-fluid d-flex align-items-center justify-content-between" style="height: 100%;">
+            <!-- Logo/Título -->
+            <a class="navbar-brand text-white d-flex align-items-center text-decoration-none" href="{% url 'dashboard' %}">
+                <i class="fas fa-shield-alt me-2"></i>
+                <span class="d-none d-sm-inline">Control Ingreso</span>
             </a>
             
-            <div class="navbar-nav ms-auto d-none d-md-flex">
-                <span class="navbar-text text-white me-3">
-                    <i class="fas fa-user"></i> {{ usuario.nombre|truncatechars:15 }}
+            <!-- User Info -->
+            <div class="d-flex align-items-center">
+                <span class="text-white me-3 d-none d-md-inline">
+                    <i class="fas fa-user me-1"></i>
+                    {{ usuario.nombre|truncatechars:20 }}
                 </span>
-                <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm">
-                    <i class="fas fa-sign-out-alt"></i> Salir
+                <a href="{% url 'logout' %}" class="btn btn-sm btn-outline-light">
+                    <i class="fas fa-sign-out-alt me-1"></i> <span class="d-none d-md-inline">Salir</span>
                 </a>
             </div>
         </div>
     </nav>
-    
-    <!-- Menú Offcanvas para móvil -->
-    <div class="offcanvas offcanvas-start offcanvas-mobile d-md-none" tabindex="-1" id="mobileMenu">
-        <div class="offcanvas-header">
+
+    <!-- Sidebar Desktop -->
+    <div class="sidebar-desktop">
+        <div class="p-3 border-bottom">
             <div class="d-flex align-items-center">
                 <div class="bg-primary rounded-circle p-2 me-3">
-                    <i class="fas fa-user-shield fa-lg text-white"></i>
+                    <i class="fas fa-user-shield text-white"></i>
                 </div>
                 <div>
-                    <h6 class="mb-0">{{ usuario.nombre|truncatechars:20 }}</h6>
+                    <h6 class="mb-0">{{ usuario.nombre|truncatechars:15 }}</h6>
                     <small class="text-muted">{{ usuario.rol|title }}</small>
                 </div>
             </div>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
         </div>
-        <div class="offcanvas-body p-0">
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" 
-                       href="{% url 'dashboard' %}" data-bs-dismiss="offcanvas">
-                        <i class="fas fa-tachometer-alt"></i>
-                        <span>Dashboard</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'registrar_vehiculo' %}active{% endif %}" 
-                       href="{% url 'registrar_vehiculo' %}" data-bs-dismiss="offcanvas">
-                        <i class="fas fa-car"></i>
-                        <span>Registrar Vehículo</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'registrar_persona' %}active{% endif %}" 
-                       href="{% url 'registrar_persona' %}" data-bs-dismiss="offcanvas">
-                        <i class="fas fa-users"></i>
-                        <span>Registrar Persona</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'buscar' %}active{% endif %}" 
-                       href="{% url 'buscar' %}" data-bs-dismiss="offcanvas">
-                        <i class="fas fa-search"></i>
-                        <span>Buscar Registros</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'panel_consulta' %}active{% endif %}" 
-                       href="{% url 'panel_consulta' %}" data-bs-dismiss="offcanvas">
-                        <i class="fas fa-clipboard-list"></i>
-                        <span>Panel de Consulta</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'perfil' %}active{% endif %}" 
-                       href="{% url 'perfil' %}" data-bs-dismiss="offcanvas">
-                        <i class="fas fa-id-card"></i>
-                        <span>Mi Perfil</span>
-                    </a>
-                </li>
-                <li class="nav-item mt-3">
-                    <a href="{% url 'logout' %}" class="nav-link text-danger" data-bs-dismiss="offcanvas">
-                        <i class="fas fa-sign-out-alt"></i>
-                        <span>Cerrar Sesión</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
+        
+        <ul class="sidebar-menu">
+            <li class="sidebar-menu-item">
+                <a href="{% url 'dashboard' %}" class="sidebar-menu-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="{% url 'registrar_vehiculo' %}" class="sidebar-menu-link {% if request.resolver_match.url_name == 'registrar_vehiculo' %}active{% endif %}">
+                    <i class="fas fa-car"></i>
+                    <span>Registrar Vehículo</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="{% url 'registrar_persona' %}" class="sidebar-menu-link {% if request.resolver_match.url_name == 'registrar_persona' %}active{% endif %}">
+                    <i class="fas fa-users"></i>
+                    <span>Registrar Persona</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="{% url 'buscar' %}" class="sidebar-menu-link {% if request.resolver_match.url_name == 'buscar' %}active{% endif %}">
+                    <i class="fas fa-search"></i>
+                    <span>Buscar Registros</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="{% url 'panel_consulta' %}" class="sidebar-menu-link {% if request.resolver_match.url_name == 'panel_consulta' %}active{% endif %}">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Panel Consulta</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="{% url 'perfil' %}" class="sidebar-menu-link {% if request.resolver_match.url_name == 'perfil' %}active{% endif %}">
+                    <i class="fas fa-id-card"></i>
+                    <span>Mi Perfil</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item mt-4">
+                <a href="{% url 'logout' %}" class="sidebar-menu-link text-danger">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Cerrar Sesión</span>
+                </a>
+            </li>
+        </ul>
     </div>
-    
-    <!-- Sidebar para desktop (solo en pantallas grandes) -->
-    <div class="container-fluid d-none d-md-block">
-        <div class="row">
-            <div class="col-md-3 col-lg-2 sidebar">
-                <div class="p-3">
-                    <div class="text-center mb-4">
-                        <div class="bg-primary rounded-circle p-3 d-inline-block">
-                            <i class="fas fa-user-shield fa-2x text-white"></i>
-                        </div>
-                        <h6 class="mt-2 mb-0">{{ usuario.nombre }}</h6>
-                        <small class="text-muted">{{ usuario.rol|title }}</small>
-                    </div>
-                    
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" 
-                               href="{% url 'dashboard' %}">
-                                <i class="fas fa-tachometer-alt"></i> Dashboard
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.resolver_match.url_name == 'registrar_vehiculo' %}active{% endif %}" 
-                               href="{% url 'registrar_vehiculo' %}">
-                                <i class="fas fa-car"></i> Registrar Vehículo
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.resolver_match.url_name == 'registrar_persona' %}active{% endif %}" 
-                               href="{% url 'registrar_persona' %}">
-                                <i class="fas fa-users"></i> Registrar Persona
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.resolver_match.url_name == 'buscar' %}active{% endif %}" 
-                               href="{% url 'buscar' %}">
-                                <i class="fas fa-search"></i> Buscar Registros
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.resolver_match.url_name == 'panel_consulta' %}active{% endif %}" 
-                               href="{% url 'panel_consulta' %}">
-                                <i class="fas fa-clipboard-list"></i> Panel de Consulta
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.resolver_match.url_name == 'perfil' %}active{% endif %}" 
-                               href="{% url 'perfil' %}">
-                                <i class="fas fa-id-card"></i> Mi Perfil
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-            
-            <!-- Main Content -->
-            <div class="col-md-9 col-lg-10 main-content">
+
+    <!-- Main Content Area -->
+    <div class="main-content-wrapper">
+        <div class="container-fluid-custom">
+            <div class="main-content">
                 {% block content %}
+                <!-- CONTENIDO DE CADA PÁGINA VA AQUÍ -->
+                {% endblock %}
             </div>
         </div>
     </div>
-    
-    <!-- Main Content para móvil -->
-    <div class="d-md-none main-content main-content-mobile">
-        <div class="container-fluid">
-            {% endblock %}
-        </div>
-    </div>
-    
-    <!-- Bottom Navigation para móvil -->
-    <nav class="bottom-nav d-md-none">
-        <a href="{% url 'dashboard' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
-            <i class="fas fa-tachometer-alt"></i>
-            <span>Inicio</span>
+
+    <!-- Bottom Navigation Mobile -->
+    <nav class="bottom-nav-fixed">
+        <a href="{% url 'dashboard' %}" class="d-flex flex-column align-items-center justify-content-center text-decoration-none {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" 
+           style="min-width: 60px; min-height: 44px;">
+            <i class="fas fa-tachometer-alt mb-1 {% if request.resolver_match.url_name == 'dashboard' %}text-primary{% else %}text-muted{% endif %}"></i>
+            <small class="{% if request.resolver_match.url_name == 'dashboard' %}text-primary fw-bold{% else %}text-muted{% endif %}" style="font-size: 11px;">Inicio</small>
         </a>
-        <a href="{% url 'registrar_vehiculo' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'registrar_vehiculo' %}active{% endif %}">
-            <i class="fas fa-car"></i>
-            <span>Vehículo</span>
+        <a href="{% url 'registrar_vehiculo' %}" class="d-flex flex-column align-items-center justify-content-center text-decoration-none {% if request.resolver_match.url_name == 'registrar_vehiculo' %}active{% endif %}" 
+           style="min-width: 60px; min-height: 44px;">
+            <i class="fas fa-car mb-1 {% if request.resolver_match.url_name == 'registrar_vehiculo' %}text-primary{% else %}text-muted{% endif %}"></i>
+            <small class="{% if request.resolver_match.url_name == 'registrar_vehiculo' %}text-primary fw-bold{% else %}text-muted{% endif %}" style="font-size: 11px;">Vehículo</small>
         </a>
-        <a href="{% url 'registrar_persona' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'registrar_persona' %}active{% endif %}">
-            <i class="fas fa-users"></i>
-            <span>Persona</span>
+        <a href="{% url 'registrar_persona' %}" class="d-flex flex-column align-items-center justify-content-center text-decoration-none {% if request.resolver_match.url_name == 'registrar_persona' %}active{% endif %}" 
+           style="min-width: 60px; min-height: 44px;">
+            <i class="fas fa-users mb-1 {% if request.resolver_match.url_name == 'registrar_persona' %}text-primary{% else %}text-muted{% endif %}"></i>
+            <small class="{% if request.resolver_match.url_name == 'registrar_persona' %}text-primary fw-bold{% else %}text-muted{% endif %}" style="font-size: 11px;">Persona</small>
         </a>
-        <a href="{% url 'buscar' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'buscar' %}active{% endif %}">
-            <i class="fas fa-search"></i>
-            <span>Buscar</span>
+        <a href="{% url 'buscar' %}" class="d-flex flex-column align-items-center justify-content-center text-decoration-none {% if request.resolver_match.url_name == 'buscar' %}active{% endif %}" 
+           style="min-width: 60px; min-height: 44px;">
+            <i class="fas fa-search mb-1 {% if request.resolver_match.url_name == 'buscar' %}text-primary{% else %}text-muted{% endif %}"></i>
+            <small class="{% if request.resolver_match.url_name == 'buscar' %}text-primary fw-bold{% else %}text-muted{% endif %}" style="font-size: 11px;">Buscar</small>
         </a>
-        <a href="{% url 'perfil' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'perfil' %}active{% endif %}">
-            <i class="fas fa-user"></i>
-            <span>Perfil</span>
+        <a href="{% url 'panel_consulta' %}" class="d-flex flex-column align-items-center justify-content-center text-decoration-none {% if request.resolver_match.url_name == 'panel_consulta' %}active{% endif %}" 
+           style="min-width: 60px; min-height: 44px;">
+            <i class="fas fa-clipboard-list mb-1 {% if request.resolver_match.url_name == 'panel_consulta' %}text-primary{% else %}text-muted{% endif %}"></i>
+            <small class="{% if request.resolver_match.url_name == 'panel_consulta' %}text-primary fw-bold{% else %}text-muted{% endif %}" style="font-size: 11px;">Panel</small>
+        </a>
+        <a href="{% url 'perfil' %}" class="d-flex flex-column align-items-center justify-content-center text-decoration-none {% if request.resolver_match.url_name == 'perfil' %}active{% endif %}" 
+           style="min-width: 60px; min-height: 44px;">
+            <i class="fas fa-user mb-1 {% if request.resolver_match.url_name == 'perfil' %}text-primary{% else %}text-muted{% endif %}"></i>
+            <small class="{% if request.resolver_match.url_name == 'perfil' %}text-primary fw-bold{% else %}text-muted{% endif %}" style="font-size: 11px;">Perfil</small>
         </a>
     </nav>
-    
+
     {% endwith %}
     {% else %}
-        <!-- Usuario NO está logueado - Versión móvil optimizada -->
-        {% block auth_content %}{% endblock %}
+        <!-- USUARIO NO LOGUEADO -->
+        <div class="main-content-wrapper">
+            <div class="container-fluid-custom">
+                <div class="main-content">
+                    {% block auth_content %}{% endblock %}
+                </div>
+            </div>
+        </div>
     {% endif %}
-    
-    <!-- Bootstrap JS Bundle -->
+
+    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     
-    <!-- Scripts optimizados para móvil -->
+    <!-- Scripts Base -->
     <script>
+        // FIXES UNIVERSALES
         document.addEventListener('DOMContentLoaded', function() {
-            // Mejorar experiencia táctil
-            document.querySelectorAll('.btn, .nav-link, .card-custom').forEach(element => {
-                element.addEventListener('touchstart', function() {
-                    this.classList.add('active');
+            // 1. PREVENIR DESBORDAMIENTOS
+            function fixOverflows() {
+                // Limitar anchos máximos
+                document.querySelectorAll('.container-fluid, .row, .col, [class*="col-"]').forEach(el => {
+                    el.style.maxWidth = '100%';
+                    el.style.overflow = 'hidden';
                 });
-                element.addEventListener('touchend', function() {
-                    this.classList.remove('active');
+                
+                // Forzar que las tablas sean scrollables
+                document.querySelectorAll('table').forEach(table => {
+                    if (table.scrollWidth > table.offsetWidth && !table.closest('.table-responsive-custom')) {
+                        const wrapper = document.createElement('div');
+                        wrapper.className = 'table-responsive-custom';
+                        table.parentNode.insertBefore(wrapper, table);
+                        wrapper.appendChild(table);
+                    }
                 });
-            });
+            }
             
-            // Auto-hide alerts after 5 seconds
-            setTimeout(function() {
-                var alerts = document.querySelectorAll('.alert');
-                alerts.forEach(function(alert) {
-                    var bsAlert = new bootstrap.Alert(alert);
-                    bsAlert.close();
-                });
-            }, 5000);
+            // 2. FIX PARA iOS SAFE AREAS
+            function updateSafeAreas() {
+                const safeAreaBottom = getComputedStyle(document.documentElement).getPropertyValue('--safe-area-bottom');
+                const bottomNav = document.querySelector('.bottom-nav-fixed');
+                if (bottomNav && safeAreaBottom) {
+                    bottomNav.style.paddingBottom = safeAreaBottom;
+                }
+            }
             
-            // Prevenir zoom en inputs en iOS
-            document.addEventListener('touchstart', function(event) {
-                if (event.target.type === 'text' || 
-                    event.target.type === 'number' || 
-                    event.target.type === 'tel' ||
-                    event.target.type === 'email' ||
-                    event.target.tagName === 'SELECT' ||
-                    event.target.tagName === 'TEXTAREA') {
-                    event.target.style.fontSize = '16px';
+            // 3. PREVENIR ZOOM EN INPUTS (iOS)
+            document.addEventListener('touchstart', function(e) {
+                if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) {
+                    e.target.style.fontSize = '16px';
                 }
             }, { passive: true });
             
-            // Mejorar scroll en iOS
-            document.documentElement.style.setProperty('--scrollbar-width', (window.innerWidth - document.documentElement.clientWidth) + 'px');
-            
-            // Manejar safe areas en iOS
-            function updateSafeAreas() {
-                const safeAreaTop = getComputedStyle(document.documentElement).getPropertyValue('--sat') || '0px';
-                const safeAreaBottom = getComputedStyle(document.documentElement).getPropertyValue('--sab') || '0px';
+            // 4. ACTUALIZAR CLASES ACTIVAS PARA NAVEGACIÓN
+            function updateActiveLinks() {
+                const currentPath = window.location.pathname;
                 
-                document.documentElement.style.setProperty('--safe-area-top', safeAreaTop);
-                document.documentElement.style.setProperty('--safe-area-bottom', safeAreaBottom);
+                // Actualizar enlaces del sidebar
+                document.querySelectorAll('.sidebar-menu-link').forEach(link => {
+                    const href = link.getAttribute('href');
+                    if (href && currentPath.includes(href.split('/').filter(Boolean).pop() || '')) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+                
+                // Actualizar enlaces del bottom nav
+                document.querySelectorAll('.bottom-nav-fixed a').forEach(link => {
+                    const href = link.getAttribute('href');
+                    if (href && currentPath.includes(href.split('/').filter(Boolean).pop() || '')) {
+                        link.querySelector('i').classList.add('text-primary');
+                        link.querySelector('i').classList.remove('text-muted');
+                        link.querySelector('small').classList.add('text-primary', 'fw-bold');
+                        link.querySelector('small').classList.remove('text-muted');
+                    }
+                });
             }
             
-            // Actualizar safe areas en rotación
-            window.addEventListener('orientationchange', updateSafeAreas);
-            window.addEventListener('resize', updateSafeAreas);
-            updateSafeAreas();
+            // 5. AJUSTAR ALTURA DEL CONTENIDO
+            function adjustContentHeight() {
+                const mainContent = document.querySelector('.main-content');
+                const bottomNav = document.querySelector('.bottom-nav-fixed');
+                
+                if (mainContent && bottomNav && window.innerWidth < 768) {
+                    mainContent.style.paddingBottom = (bottomNav.offsetHeight + 20) + 'px';
+                }
+            }
             
-            // Agregar clase para animaciones
+            // 6. RESPONSIVE BEHAVIOR
+            function handleResponsive() {
+                const isMobile = window.innerWidth < 768;
+                const body = document.body;
+                
+                if (isMobile) {
+                    body.classList.add('mobile-view');
+                    body.classList.remove('desktop-view');
+                } else {
+                    body.classList.add('desktop-view');
+                    body.classList.remove('mobile-view');
+                }
+                
+                adjustContentHeight();
+            }
+            
+            // Ejecutar funciones iniciales
+            fixOverflows();
+            updateSafeAreas();
+            updateActiveLinks();
+            handleResponsive();
+            
+            // Event listeners
+            window.addEventListener('resize', function() {
+                fixOverflows();
+                handleResponsive();
+            });
+            
+            window.addEventListener('orientationchange', function() {
+                setTimeout(function() {
+                    fixOverflows();
+                    updateSafeAreas();
+                    handleResponsive();
+                }, 100);
+            });
+            
+            // Fade in inicial
             document.body.classList.add('fade-in');
+            
+            // Actualizar enlaces activos al hacer clic
+            document.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', function() {
+                    setTimeout(updateActiveLinks, 100);
+                });
+            });
         });
         
-        // Mejorar performance en scroll
-        let ticking = false;
-        window.addEventListener('scroll', function() {
-            if (!ticking) {
-                window.requestAnimationFrame(function() {
-                    // Aquí puedes agregar efectos de scroll si necesitas
-                    ticking = false;
-                });
-                ticking = true;
-            }
-        }, { passive: true });
+        // ERROR HANDLING GLOBAL
+        window.onerror = function(msg, url, lineNo, columnNo, error) {
+            console.log('Error capturado:', msg, 'en', url, 'línea:', lineNo);
+            return false;
+        };
     </script>
     
     {% block extra_js %}{% endblock %}
